@@ -1,0 +1,100 @@
+table myntra_product_catalog
+	lineageTag: bbafbdc9-b45e-4dd0-9a2f-93130e5c925f
+
+	measure 'Total Products' = DISTINCTCOUNT('myntra_product_catalog'[SKU])
+		formatString: #,##0
+		lineageTag: 4d068e83-b03d-42b6-82f4-1fdb5e749013
+
+	measure 'Average Base Price' = AVERAGE('myntra_product_catalog'[Base_Price])
+		formatString: ₹#,##0.00
+		lineageTag: b450f3e7-7e2a-4ba2-ac21-36f0e9312fe7
+
+	column SKU
+		dataType: string
+		lineageTag: 392a52b5-79be-4015-a840-8e9a208663e4
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Brand_Name
+		dataType: string
+		lineageTag: f04715bf-d2d9-4786-9217-59b878847609
+		summarizeBy: none
+		sourceColumn: Brand_Name
+
+	column Gender
+		dataType: string
+		lineageTag: db0617ea-7934-4a51-b638-d7f6164ef0ae
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column Category
+		dataType: string
+		lineageTag: 486f205b-9690-4a68-a198-028d92d89bf5
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Product_Name
+		dataType: string
+		lineageTag: 21fc2a67-abb2-4494-ae66-8a6e74156fc5
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+	column Base_Price
+		dataType: double
+		formatString: ₹#,##0.00
+		lineageTag: c60f950b-239c-40b8-b6b9-c726a55b0098
+		summarizeBy: average
+		sourceColumn: Base_Price
+
+	column XS
+		dataType: int64
+		formatString: #,##0
+		lineageTag: d8a63477-980d-4e44-938c-c6ac06cce171
+		summarizeBy: sum
+		sourceColumn: XS
+
+	column S
+		dataType: int64
+		formatString: #,##0
+		lineageTag: c547108d-1206-4005-9509-ab0d19e4d2e9
+		summarizeBy: sum
+		sourceColumn: S
+
+	column M
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 4850a01e-0081-4038-a5eb-995fbf4c8c4d
+		summarizeBy: sum
+		sourceColumn: M
+
+	column L
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e92817a4-26f8-4f89-b436-bb2a06a24f59
+		summarizeBy: sum
+		sourceColumn: L
+
+	column XL
+		dataType: int64
+		formatString: #,##0
+		lineageTag: f2459920-ae9d-4c1b-a4de-c83c4937808b
+		summarizeBy: sum
+		sourceColumn: XL
+
+	column Season
+		dataType: string
+		lineageTag: 96993271-bebc-407e-9411-186e1c5793d9
+		summarizeBy: none
+		sourceColumn: Season
+
+	partition myntra_product_catalog-Import = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(ProjectDataFolder & "/myntra_product_catalog.csv"), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					#"Trimmed Text" = Table.TransformColumns(#"Promoted Headers", {{"SKU", Text.Trim, type text}, {"Brand_Name", Text.Trim, type text}, {"Gender", Text.Trim, type text}, {"Category", Text.Trim, type text}, {"Product_Name", Text.Trim, type text}, {"Season", Text.Trim, type text}}),
+					#"Changed Type" = Table.TransformColumnTypes(#"Trimmed Text", {{"Base_Price", type number}, {"XS", Int64.Type}, {"S", Int64.Type}, {"M", Int64.Type}, {"L", Int64.Type}, {"XL", Int64.Type}}, "en-US")
+				in
+					#"Changed Type"
+

@@ -1,0 +1,61 @@
+table ProductInventory
+	lineageTag: bd13f5f5-360a-40c9-87d2-9a32d4e0a29f
+
+	measure 'Total Inventory Units' = SUM('ProductInventory'[InventoryUnits])
+		formatString: #,##0
+		lineageTag: a2858b35-a57e-4fc0-b080-17906d3c7e1f
+
+	column SKU
+		dataType: string
+		lineageTag: 6ef9b74a-963b-4fec-b11c-f4325ee2373a
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Brand_Name
+		dataType: string
+		lineageTag: f941abc3-3a78-4fbf-88fd-9bd81cea4211
+		summarizeBy: none
+		sourceColumn: Brand_Name
+
+	column Category
+		dataType: string
+		lineageTag: 8b5e5f43-11ce-4cd9-8928-51a6f8f7b392
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Size
+		dataType: string
+		lineageTag: c754a13c-9b30-4efe-8f7e-719649618c6a
+		summarizeBy: none
+		sourceColumn: Size
+		sortByColumn: SizeSort
+
+	column SizeSort
+		dataType: int64
+		isHidden
+		lineageTag: 27139082-a037-49c0-b134-5db719ff47b3
+		summarizeBy: none
+		sourceColumn: SizeSort
+
+	column InventoryUnits
+		dataType: int64
+		formatString: #,##0
+		lineageTag: f75ca4cc-d4a1-4d72-97b3-64bba72731fb
+		summarizeBy: sum
+		sourceColumn: InventoryUnits
+
+	partition ProductInventory-Import = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(ProjectDataFolder & "/myntra_product_catalog.csv"), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					#"Trimmed Text" = Table.TransformColumns(#"Promoted Headers", {{"SKU", Text.Trim, type text}, {"Brand_Name", Text.Trim, type text}, {"Category", Text.Trim, type text}}),
+					#"Changed Type" = Table.TransformColumnTypes(#"Trimmed Text", {{"XS", Int64.Type}, {"S", Int64.Type}, {"M", Int64.Type}, {"L", Int64.Type}, {"XL", Int64.Type}}, "en-US"),
+					#"Kept Columns" = Table.SelectColumns(#"Changed Type", {"SKU", "Brand_Name", "Category", "XS", "S", "M", "L", "XL"}),
+					#"Unpivoted Sizes" = Table.Unpivot(#"Kept Columns", {"XS", "S", "M", "L", "XL"}, "Size", "InventoryUnits"),
+					#"Changed Unpivot Types" = Table.TransformColumnTypes(#"Unpivoted Sizes", {{"Size", type text}, {"InventoryUnits", Int64.Type}}),
+					#"Added Size Sort" = Table.AddColumn(#"Changed Unpivot Types", "SizeSort", each if [Size] = "XS" then 1 else if [Size] = "S" then 2 else if [Size] = "M" then 3 else if [Size] = "L" then 4 else 5, Int64.Type)
+				in
+					#"Added Size Sort"
+

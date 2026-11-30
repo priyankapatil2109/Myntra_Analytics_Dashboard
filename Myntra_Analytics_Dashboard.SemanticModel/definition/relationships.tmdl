@@ -1,0 +1,8 @@
+relationship 054191c5-ef68-4755-9aa2-111addac0011
+	fromColumn: myntra_orders_master.SKU
+	toColumn: myntra_product_catalog.SKU
+
+relationship cc35ee89-487c-40a6-b0d1-2420f2ae22fc
+	fromColumn: ProductInventory.SKU
+	toColumn: myntra_product_catalog.SKU
+

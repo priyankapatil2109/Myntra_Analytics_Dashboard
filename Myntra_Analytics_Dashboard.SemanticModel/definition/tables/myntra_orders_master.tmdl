@@ -1,0 +1,217 @@
+table myntra_orders_master
+	lineageTag: 6f0607cd-e4ec-49dc-9624-c2c2dbefb2f0
+
+	measure 'Total Orders' = DISTINCTCOUNT('myntra_orders_master'[Order_ID])
+		formatString: #,##0
+		lineageTag: 76e436e2-43a6-43d8-a6c3-bbf6daf84ee8
+
+	measure 'Total Revenue' = SUM('myntra_orders_master'[Net_Revenue])
+		formatString: ₹#,##0
+		lineageTag: 67403167-b03d-4406-9515-feab379c20fd
+
+	measure 'Total Revenue Cr' = DIVIDE([Total Revenue], 10000000)
+		formatString: ₹#,##0.00 "Cr"
+		lineageTag: 9ce8bac3-0b5c-42bf-8413-3bd586632b86
+
+	measure 'Average Order Value' = DIVIDE([Total Revenue], [Total Orders])
+		formatString: ₹#,##0.00
+		lineageTag: 77a3b00f-703c-463f-89fb-a0ea68c6eec0
+
+	measure 'Total Quantity' = SUM('myntra_orders_master'[Quantity])
+		formatString: #,##0
+		lineageTag: b2097024-dc1d-4d10-a7b8-5bfd96249129
+
+	measure 'Top 10 Product Flag' =
+			VAR _TopTenRows =
+				TOPN(
+					10,
+					ALLSELECTED(
+						'myntra_orders_master'[Product_Name],
+						'myntra_orders_master'[Brand_Name],
+						'myntra_orders_master'[Category]
+					),
+					[Total Revenue], DESC,
+					'myntra_orders_master'[Product_Name], ASC,
+					'myntra_orders_master'[Brand_Name], ASC,
+					'myntra_orders_master'[Category], ASC
+				)
+			RETURN
+				IF(
+					CONTAINS(
+						_TopTenRows,
+						'myntra_orders_master'[Product_Name], SELECTEDVALUE('myntra_orders_master'[Product_Name]),
+						'myntra_orders_master'[Brand_Name], SELECTEDVALUE('myntra_orders_master'[Brand_Name]),
+						'myntra_orders_master'[Category], SELECTEDVALUE('myntra_orders_master'[Category])
+					),
+					1
+				)
+			formatString: 0
+			lineageTag: 42496fb0-87a1-478d-b6db-04c62c1e19fa
+		lineageTag: 2e105044-d1e1-4e4f-aac1-1ba4fd929df1
+
+	measure 'Top 10 Product Orders' = IF([Top 10 Product Flag] = 1, [Total Orders])
+		formatString: #,##0
+		lineageTag: bfc21288-0acc-42fb-9cfc-7024594b057c
+
+	measure 'Top 10 Product Revenue' = IF([Top 10 Product Flag] = 1, [Total Revenue])
+		formatString: ₹#,##0
+		lineageTag: 4222fbb1-5584-4741-b90e-b32658e7b85e
+
+	column Order_ID
+		dataType: string
+		lineageTag: 01d0bd6c-5ec3-4628-aea8-b9e9cc398d07
+		summarizeBy: none
+		sourceColumn: Order_ID
+
+	column SKU
+		dataType: string
+		lineageTag: 289bff86-1969-489a-86f6-14c23388c6ce
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Brand_Name
+		dataType: string
+		lineageTag: 3eed82f9-3623-4369-b928-65c825b1db53
+		summarizeBy: none
+		sourceColumn: Brand_Name
+
+	column Product_Name
+		dataType: string
+		lineageTag: 7fe333d4-1cad-420b-8f6e-c8df60b24d49
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+	column Category
+		dataType: string
+		lineageTag: 82e40bb1-953c-4adf-9a35-4b999fa08d5e
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Gender
+		dataType: string
+		lineageTag: 07589785-49c0-4012-8934-65041103e410
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column Order_Date
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 6d6465f5-19d2-4ce6-bc21-07010efaec5b
+		summarizeBy: none
+		sourceColumn: Order_Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Delivered_Date
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 97b11787-44c7-4e8b-81f2-78b0d47042a5
+		summarizeBy: none
+		sourceColumn: Delivered_Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthStart
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: 1c09cf8d-bf3a-4eb0-88f3-c7266d8e9abd
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthLabel
+		dataType: string
+		lineageTag: d123a5c8-13aa-4a8f-9b2b-c80a52769a4e
+		summarizeBy: none
+		sourceColumn: MonthLabel
+		sortByColumn: MonthSort
+
+	column MonthSort
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ed622f9-ebed-43ae-9816-7c26e91da7d6
+		summarizeBy: none
+		sourceColumn: MonthSort
+
+	column City
+		dataType: string
+		lineageTag: c932050b-7bb6-462b-9934-d01c7603840c
+		summarizeBy: none
+		sourceColumn: City
+
+	column City_Tier
+		dataType: string
+		lineageTag: 9e5638b9-c438-4056-b38a-0b92477d5c33
+		summarizeBy: none
+		sourceColumn: City_Tier
+
+	column Order_Status
+		dataType: string
+		lineageTag: 213459fd-a1fd-43b0-98bc-f4fd79eb542b
+		summarizeBy: none
+		sourceColumn: Order_Status
+
+	column Return_Flag
+		dataType: string
+		lineageTag: 67f35138-5c9e-40c1-a3de-d1e0b1116c9b
+		summarizeBy: none
+		sourceColumn: Return_Flag
+
+	column Quantity
+		dataType: int64
+		formatString: #,##0
+		lineageTag: ad4c991b-8547-478d-b173-159ebcf7acfb
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column Selling_Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 080ecbb6-fd01-42c2-8410-ea81677a552b
+		summarizeBy: average
+		sourceColumn: Selling_Price
+
+	column Gross_Merchandise_Value
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 38ee084f-51ac-4713-869c-cfae5f86f6f3
+		summarizeBy: sum
+		sourceColumn: Gross_Merchandise_Value
+
+	column Discount
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 146ff24a-4169-4d5a-b451-76e1769af0f3
+		summarizeBy: sum
+		sourceColumn: Discount
+
+	column Net_Revenue
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 6260b07a-3e0e-4c52-bf19-c2c4dfacb19e
+		summarizeBy: sum
+		sourceColumn: Net_Revenue
+
+	column Payment_Mode
+		dataType: string
+		lineageTag: db95b8ef-90b0-4a79-a485-692aa5a2c603
+		summarizeBy: none
+		sourceColumn: Payment_Mode
+
+	partition myntra_orders_master-Import = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(ProjectDataFolder & "/myntra_orders_master.csv"), [Delimiter = ",", Columns = 18, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					ParseDate = (v as any) as nullable date => let t = Text.Trim(Text.From(v)), parsed = if Text.Contains(t, "/") then try Date.FromText(t, [Format = "M/d/yyyy", Culture = "en-US"]) otherwise null else if Text.Length(t) = 10 and Text.Middle(t, 2, 1) = "-" then try Date.FromText(t, [Format = "d-M-yyyy", Culture = "en-GB"]) otherwise null else try Date.FromText(t, [Format = "yyyy-MM-dd", Culture = "en-US"]) otherwise null in parsed,
+					#"Trimmed Text" = Table.TransformColumns(#"Promoted Headers", {{"SKU", Text.Trim, type text}, {"Brand_Name", Text.Trim, type text}, {"Product_Name", Text.Trim, type text}, {"Category", Text.Trim, type text}, {"Gender", Text.Trim, type text}, {"City", Text.Trim, type text}, {"City_Tier", Text.Trim, type text}, {"Order_Status", Text.Trim, type text}, {"Return_Flag", Text.Trim, type text}, {"Payment_Mode", Text.Trim, type text}}),
+					#"Parsed Dates" = Table.TransformColumns(#"Trimmed Text", {{"Order_Date", each ParseDate(_), type date}, {"Delivered_Date", each ParseDate(_), type date}}),
+					#"Changed Type" = Table.TransformColumnTypes(#"Parsed Dates", {{"Order_ID", type text}, {"SKU", type text}, {"Brand_Name", type text}, {"Product_Name", type text}, {"Category", type text}, {"Gender", type text}, {"City", type text}, {"City_Tier", type text}, {"Order_Status", type text}, {"Return_Flag", type text}, {"Quantity", Int64.Type}, {"Selling_Price", type number}, {"Gross_Merchandise_Value", type number}, {"Discount", type number}, {"Net_Revenue", type number}, {"Payment_Mode", type text}}, "en-US"),
+					#"Added MonthStart" = Table.AddColumn(#"Changed Type", "MonthStart", each Date.StartOfMonth([Order_Date]), type date),
+					#"Added MonthSort" = Table.AddColumn(#"Added MonthStart", "MonthSort", each Date.Year([MonthStart]) * 100 + Date.Month([MonthStart]), Int64.Type),
+					#"Added MonthLabel" = Table.AddColumn(#"Added MonthSort", "MonthLabel", each Date.ToText([MonthStart], "MMM yyyy", "en-US"), type text)
+				in
+					#"Added MonthLabel"
+
